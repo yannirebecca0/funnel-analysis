@@ -1,6 +1,6 @@
 # First-Time Buyers, Not Premium Prices, Drive Cart Abandonment in Electronics
 
-I analyzed 4.2M October 2019 events from a multi-category online store. In electronics, which holds 83% of abandoned cart value, first-time buyers convert from cart at 43% against 74% for returning buyers. The 28–31 point gap holds under every robustness check, while the obvious explanation, premium prices, does not. I recommend a 2-week A/B test of an in-cart reassurance panel for first-time electronics buyers. Each point of conversion it adds is worth about $1.0M a month.
+I analyzed 4.2M October 2019 events from a multi-category online store (a 10% user sample of the 42.4M-event month). In electronics, which holds 83% of abandoned cart value, first-time buyers convert from cart at 43% against 74% for returning buyers. The gap is 31 points on logged carts and 28 under the cart-logging bound, and it holds under every robustness check, while the obvious explanation, premium prices, does not. I recommend a 2-week A/B test of an in-cart reassurance panel for first-time electronics buyers. Each point of conversion it adds is worth about $1.0M a month.
 
 **Live dashboard:** [Tableau Public](https://public.tableau.com/app/profile/rebecca.yanni/viz/CartAbandonmentFunnel/Dashboard1) (source: [outputs/tableau_funnel.csv](outputs/tableau_funnel.csv)) | **Summary:** [SUMMARY.md](SUMMARY.md)
 
@@ -39,6 +39,7 @@ I first framed this project around premium electronics: "$60M of abandoned carts
 - **Prediction:** XGBoost on a session's first 5 events plus the user's earlier sessions. The model covers 209,302 sessions with 6 or more events. Split by time: train Oct 1–17, validation Oct 18–21, test Oct 22–31. SHAP explains the predictions.
   - **Test set:** PR-AUC 0.386 against a 0.099 base rate (ROC-AUC 0.785). Precision in the top decile is 40.9%, a 4.1× lift.
   - **Two uses:** the model's top feature (earlier purchases) independently backs finding 3. Within the experiment's population, the model's score splits sessions into low, middle and high terciles that buy at 3.4% / 5.9% / 20.3%. Those terciles are the strata for a pre-registered check of where the panel helps most.
+  - **No leakage:** features come from events 1–5 and earlier sessions, and the label counts only purchases after event 5. Sessions that bought within the first 5 events are dropped. The first 5 events can include a cart, so in the live test the strata score must use only events before the first eligible cart. Otherwise treatment could change a user's stratum.
 - **Experiment design:** power analysis and test plan for the in-cart panel.
 - **Impact sizing:** value per point of lift, low / base / high scenarios, and a 100,000-draw Monte Carlo range.
 
@@ -55,10 +56,10 @@ I first framed this project around premium electronics: "$60M of abandoned carts
 ## Recommendation and experiment plan
 - **Hypothesis:** returning buyers already trust the store and have checkout details saved, and first-time buyers have neither. The data shows *who* abandons, not *why*, so this test is how to find out.
 - **Intervention:** for first-time buyers with an electronics product in the cart, show a panel in the cart and at checkout. It gives the expected delivery date, the returns policy and payment options, including installments.
-- **Randomization:** by user, 50/50, among users with no earlier purchase. Analyze per cart with standard errors clustered by user.
+- **Randomization:** by user, 50/50, among users with no earlier purchase. In production, "no earlier purchase" should check the full account history, with guest orders matched by email or device, not the October-only window this analysis was limited to. Analyze per cart with standard errors clustered by user.
 - **Primary metric:** share of carts purchased within 7 days. The baseline is 46.5%.
 - **Guardrails:** average order value, cancellations and returns within 30 days, conversion of returning buyers (to catch spillover), and checkout page load time.
-- **Sample size:** to detect +1.0 percentage point (2.2% relative) with α = 0.05 (two-sided) and 80% power, you need 39,097 carts per arm. +1.5 points needs 17,386 per arm.
+- **Sample size:** to detect +1.0 percentage point (2.2% relative) with α = 0.05 (two-sided) and 80% power, you need 41,834 carts per arm. +1.5 points needs 18,604 per arm. These include a design effect of 1.07 for users with several carts. In this population, users average 1.17 carts a month and 13% have more than one. Over 2-week windows the design effect is 1.04–1.06, so 1.07 is the conservative end. Without it, the i.i.d. sizes would be 39,097 and 17,386.
 - **Duration:** about 57,000 eligible carts a week store-wide, so 2 full weeks, to cover weekly cycles. Fix the duration before launch and don't stop early.
 - **Decision rule:** ship if the lower bound of the 95% CI on lift is above 0 and no guardrail worsens by more than its preset threshold (for example, +1 percentage point in cancellations). Pre-registered secondary analysis: lift by model-score tercile.
 - **If it wins:** test the delivery-date, returns and installments components separately to find which one drives the lift. **If it's flat:** the gap is probably who the shoppers are rather than checkout friction, and the next test should target the checkout flow itself (guest checkout).
@@ -67,7 +68,7 @@ I first framed this project around premium electronics: "$60M of abandoned carts
 There are about 253,000 first-time electronics carts a month store-wide, with a $398 average cart price. **Each +1 point of 7-day conversion is worth about $1.0M a month in revenue.**
 
 The Monte Carlo assumes:
-- **Lift:** the panel closes a small share of the conservative 27.7-point gap (triangular 0 / 5% / 12%). Most of the gap is likely who the shoppers are, which no message can change.
+- **Lift:** the panel closes a small share of the 27.7-point logging-bound gap, the smaller of the two measured gaps (triangular 0 / 5% / 12%). Most of the gap is likely who the shoppers are, which no message can change.
 - **Reach:** 85–100% of carts render the panel (uniform).
 - **Margin:** triangular 8 / 15 / 22%.
 
@@ -91,7 +92,7 @@ Under these assumptions, the median lift is +1.5 points and incremental revenue 
 - One store, October 2019, 10% user sample; results may not generalize
 - Revenue figures rest on stated assumptions (reach, lift, margin, cost)
 - The model shows association, not causation, and so does the first-time buyer gap. Returning buyers are partly selected for being buyers, so only a small share of the gap is assumed closable.
-- "First-time" means no purchase earlier in October. Buyers from before October are counted as first-time, which makes the measured gap smaller than the true one (left-censoring).
+- "First-time" means no purchase earlier in October. Buyers from before October are counted as first-time, which likely makes the measured gap smaller than the true one (left-censoring). This applies to the analysis only: the experiment checks eligibility against full purchase history.
 - Carts from the last week of October have less than 7 days of follow-up (handled by right-censoring)
 - The "unknown" category (32% of events) has no category code and is kept as its own group
 

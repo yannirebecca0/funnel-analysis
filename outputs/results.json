@@ -316,33 +316,64 @@
     "weekly_carts": 57142,
     "avg_cart_price": 398.47,
     "value_per_pp_month": 1008368.0,
+    "design_effect": 1.07,
+    "design_effect_detail": {
+      "full month": {
+        "carts": 20784,
+        "carts_per_user": 1.167,
+        "share_users_multi_cart": 0.13,
+        "deff": 1.07
+      },
+      "2 weeks from Oct 1": {
+        "carts": 10902,
+        "carts_per_user": 1.135,
+        "share_users_multi_cart": 0.111,
+        "deff": 1.055
+      },
+      "2 weeks from Oct 8": {
+        "carts": 11857,
+        "carts_per_user": 1.149,
+        "share_users_multi_cart": 0.117,
+        "deff": 1.044
+      },
+      "2 weeks from Oct 11": {
+        "carts": 12888,
+        "carts_per_user": 1.161,
+        "share_users_multi_cart": 0.124,
+        "deff": 1.049
+      }
+    },
     "power_table": [
       {
         "mde_pp": 1.0,
         "share_of_gap": 0.036,
         "relative_lift": 0.0215,
-        "n_per_arm": 39097,
+        "n_per_arm_iid": 39097,
+        "n_per_arm": 41834,
         "weeks": 2
       },
       {
         "mde_pp": 1.5,
         "share_of_gap": 0.054,
         "relative_lift": 0.0323,
-        "n_per_arm": 17386,
+        "n_per_arm_iid": 17386,
+        "n_per_arm": 18604,
         "weeks": 2
       },
       {
         "mde_pp": 2.0,
         "share_of_gap": 0.072,
         "relative_lift": 0.0431,
-        "n_per_arm": 9785,
+        "n_per_arm_iid": 9785,
+        "n_per_arm": 10470,
         "weeks": 2
       },
       {
         "mde_pp": 3.0,
         "share_of_gap": 0.108,
         "relative_lift": 0.0646,
-        "n_per_arm": 4352,
+        "n_per_arm_iid": 4352,
+        "n_per_arm": 4657,
         "weeks": 2
       }
     ]

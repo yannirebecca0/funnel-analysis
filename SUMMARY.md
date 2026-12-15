@@ -9,7 +9,7 @@
 - First-time buyers make up 64% of electronics carts and convert at 43%, against 74% for returning buyers. The gap holds under the logging bound (55% vs 83%), in every price tier and outside electronics. It is also the model's strongest predictor.
 - 81% of purchases within 7 days of the cart come within 5 minutes, and only 3% after a day. The decision is made in the session, so a later reminder email reaches few buyers.
 
-**Recommendation:** Run a 2-week A/B test, randomized by user, of an in-cart panel for first-time electronics buyers showing the delivery date, returns policy and installment options. Use 39,097 carts per arm to detect a +1 point lift in the 7-day purchase rate (baseline 46.5%).
+**Recommendation:** Run a 2-week A/B test, randomized by user, of an in-cart panel for first-time electronics buyers showing the delivery date, returns policy and installment options. Use 41,834 carts per arm to detect a +1 point lift in the 7-day purchase rate (baseline 46.5%), including a 1.07 design effect for users with several carts.
 
 **Expected impact:** $1.42M per month in incremental revenue ($0.63M to $2.35M), or about $208K in gross profit. Each point of lift is worth about $1.0M a month. This assumes the panel closes 0–12% of the first-time buyer gap (most likely 5%) and reaches 85–100% of carts.
 
